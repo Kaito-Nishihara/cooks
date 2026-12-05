@@ -1,0 +1,7 @@
+# 作り直せるもの
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/

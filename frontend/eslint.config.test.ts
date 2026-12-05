@@ -15,6 +15,7 @@ const restrictingRules = new Set([
 
 async function violations(filePath: string, code: string): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath });
+  if (result === undefined) throw new Error(`${filePath} の lint の結果がない`);
   return result.messages
     .filter((message) => message.ruleId !== null && restrictingRules.has(message.ruleId))
     .map((message) => message.message);

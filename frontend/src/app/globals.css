@@ -1,0 +1,85 @@
+/* テーマの値は、ここの 1 か所に書く(画面の共通仕様の 3.1 から 3.4、3.13)。
+   Tailwind の標準の色、区切り、影は消して、仕様の値だけを使えるようにする。 */
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-washi: #f7f1e3;
+  --color-washi-deep: #efe5cf;
+  --color-paper: #fffdf7;
+  --color-ink: #2b2118;
+  --color-ink-soft: #6b5a48;
+  --color-shu: #c0392b;
+  --color-shu-deep: #9c2d21;
+  --color-shu-soft: #fbeae7;
+  --color-tamago: #f2b63d;
+  --color-tamago-soft: #fff8e6;
+  --color-mitsuba: #4f7a3a;
+  --color-mitsuba-soft: #eef4e8;
+  --color-wood: #8a5a33;
+  --color-line: #dccfb3;
+  --color-line-strong: #8f7f63;
+
+  /* 書体のファイルの配り方は未決(画面の共通仕様の 8 章)。決まるまでは、端末にある書体で出す */
+  --font-sans: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  --font-serif: "Shippori Mincho", "Yu Mincho", serif;
+
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.7;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.7;
+  --text-base: 1rem;
+  --text-base--line-height: 1.85;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 1.4;
+  --text-3xl: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);
+  --text-3xl--line-height: 1.2;
+  --text-hero: clamp(2.75rem, 1.5rem + 5vw, 6rem);
+  --text-hero--line-height: 1.1;
+
+  --radius-*: initial;
+  --radius-sm: 6px;
+  --radius-card: 14px;
+  --radius-full: 999px;
+
+  --shadow-*: initial;
+  --shadow-soft: 0 2px 10px rgba(74, 48, 20, 0.06);
+  --shadow-card: 0 10px 30px rgba(74, 48, 20, 0.12);
+  --shadow-float: 0 12px 40px rgba(74, 48, 20, 0.25);
+
+  /* 区切りは 2 つだけにする。標準の 640px、768px などは使わない(3.4) */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 35rem;
+  --breakpoint-md: 51.25rem;
+
+  /* 内容の幅。文の多い画面は narrow にする(3.4) */
+  --container-content: 67.5rem;
+  --container-narrow: 55rem;
+
+  --default-transition-duration: 0.2s;
+}
+
+@layer base {
+  body {
+    @apply bg-washi font-sans text-base text-ink;
+    /* 和紙の繊維を表す薄い点の模様(3.1)。色はテーマの ink を薄めて使う */
+    background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 4%, transparent) 1px, transparent 1px);
+    background-size: 6px 6px;
+  }
+
+  /* 動きを減らす設定のときは、変化に時間をかけない(3.3) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
+  }
+}
