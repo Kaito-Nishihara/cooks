@@ -2,7 +2,8 @@
    Tailwind の標準の色、区切り、影は消して、仕様の値だけを使えるようにする。 */
 @import "tailwindcss";
 
-@theme {
+/* static: 使っていない値も CSS の変数として出す。見本帳が、すべての値を変数で読むためである */
+@theme static {
   --color-*: initial;
   --color-white: #ffffff;
   --color-washi: #f7f1e3;

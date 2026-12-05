@@ -104,3 +104,20 @@ describe("頼ってよい向き(画面の共通仕様の 3.13)", () => {
     expect(await violations(filePath, code)).toEqual([]);
   });
 });
+
+describe("AC-UI-57 ui と layout の見本が、hooks と api を読み込まない", () => {
+  it.each([
+    ["src/components/ui/Button.stories.tsx", 'import { useSession } from "@/hooks/useSession";\nexport const f = useSession;'],
+    ["src/components/ui/Button.stories.tsx", 'import { getMe } from "@/api/auth";\nexport const f = getMe;'],
+    ["src/components/layout/Header.stories.tsx", 'import { useSession } from "@/hooks/useSession";\nexport const f = useSession;'],
+    ["src/components/layout/Header.stories.tsx", 'import { getMe } from "@/api/auth";\nexport const f = getMe;'],
+  ])("%s の %s を指摘する", async (filePath, code) => {
+    expect(await violations(filePath, code)).not.toEqual([]);
+  });
+
+  it("layout の見本が ui の部品を読み込むのは指摘しない", async () => {
+    expect(
+      await violations("src/components/layout/Header.stories.tsx", 'import { Button } from "@/components/ui/Button";\nexport const f = Button;'),
+    ).toEqual([]);
+  });
+});

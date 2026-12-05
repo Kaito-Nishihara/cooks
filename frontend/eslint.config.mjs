@@ -77,7 +77,7 @@ function layer({ files, allowed, extraPatterns = [], fetch = false, storage = fa
 const frameworkMessage = "src/domain/ から React と Next.js を使わない。";
 
 const config = [
-  { ignores: [".next/", "out/", "node_modules/", "next-env.d.ts", "test-results/", "playwright-report/"] },
+  { ignores: [".next/", "out/", "node_modules/", "next-env.d.ts", "test-results/", "playwright-report/", "storybook-static/"] },
   ...nextCoreWebVitals,
   ...nextTypescript,
   { rules: { "@typescript-eslint/no-explicit-any": "error" } },
@@ -89,6 +89,12 @@ const config = [
   }),
   // ui は業務を知らない。ほかの ui だけに頼る
   layer({ files: ["src/components/ui/**"], allowed: ["components/ui"], theme: true }),
+  // 見本は部品に渡す値だけで作り、hooks と api を読み込まない(AC-UI-57)
+  layer({
+    files: ["src/components/layout/**/*.stories.tsx"],
+    allowed: ["components/ui", "components/layout", "domain", "schema"],
+    theme: true,
+  }),
   layer({ files: ["src/hooks/**"], allowed: ["hooks", "api", "domain", "schema"], storage: true }),
   layer({ files: ["src/api/**"], allowed: ["api"] }),
   layer({ files: ["src/api/client.ts"], allowed: ["api"], fetch: true }),

@@ -6,6 +6,8 @@
 #   全部を確かめる      docker compose -f frontend/compose.yaml run --rm node run check
 #   1 つだけ走らせる    docker compose -f frontend/compose.yaml run --rm node run lint
 #                       (typecheck、lint、test、build、e2e のどれか。e2e は build の後に走らせる)
+#   見本帳を見る        docker compose -f frontend/compose.yaml run --rm --service-ports node run storybook
+#                       → http://localhost:6006
 name: recipe-book-frontend
 
 services:
@@ -19,6 +21,9 @@ services:
       TZ: Asia/Tokyo
       NEXT_TELEMETRY_DISABLED: "1"
       NPM_CONFIG_UPDATE_NOTIFIER: "false"
+    ports:
+      # 見本帳(Storybook)。run のときは --service-ports を付けたときだけ開く
+      - "127.0.0.1:6006:6006"
     volumes:
       - .:/work/frontend
       # 依存はホストに置かず、ボリュームに残す。Windows の上の node_modules は遅く、
