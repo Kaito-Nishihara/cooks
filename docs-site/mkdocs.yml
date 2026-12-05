@@ -171,3 +171,4 @@ nav:
       - 0065 部品と色の見本帳に Storybook を使う: decisions/0065-storybook-component-catalog.md
       - 0066 Tailwind CSS の版 4 で、仕様の値だけをテーマにする: decisions/0066-tailwind-v4-theme.md
       - 0067 頼ってよい向きを ESLint の標準の規則で確かめる: decisions/0067-eslint-restricted-rules.md
+      - 0068 Storybook 11 を Vite の Next.js 向けの組み込みで動かす: decisions/0068-storybook-nextjs-vite.md
