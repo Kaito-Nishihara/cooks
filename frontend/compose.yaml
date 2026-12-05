@@ -1,0 +1,31 @@
+# 画面の型検査、lint、テスト、ビルドを、コンテナの中の Node で動かす。ホスト側に Node を入れない。
+# ブラウザのテストも同じコンテナで走らせるため、Playwright の公式のイメージ(Node 入り)を使う。
+#
+# 使い方(リポジトリの直下で):
+#   依存を入れる        docker compose -f frontend/compose.yaml run --rm node ci
+#   全部を確かめる      docker compose -f frontend/compose.yaml run --rm node run check
+#   1 つだけ走らせる    docker compose -f frontend/compose.yaml run --rm node run lint
+#                       (typecheck、lint、test、build、e2e のどれか。e2e は build の後に走らせる)
+name: recipe-book-frontend
+
+services:
+  node:
+    # 版は package.json の @playwright/test と合わせる。ずれると、ブラウザが見つからない
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
+    working_dir: /work/frontend
+    entrypoint: ["npm"]
+    command: ["run", "check"]
+    environment:
+      TZ: Asia/Tokyo
+      NEXT_TELEMETRY_DISABLED: "1"
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
+    volumes:
+      - .:/work/frontend
+      # 依存はホストに置かず、ボリュームに残す。Windows の上の node_modules は遅く、
+      # Linux 向けの部品(Tailwind の本体など)とも合わないためである
+      - node-modules:/work/frontend/node_modules
+      - next-cache:/work/frontend/.next
+
+volumes:
+  node-modules:
+  next-cache:
