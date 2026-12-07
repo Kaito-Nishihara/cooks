@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { Providers } from "./providers";
 
 // タブの題は「<画面の名前> | おうちレシピ帖」。レシピ一覧だけは名前だけにする(画面の共通仕様の 3.5)
 export const metadata: Metadata = {
@@ -18,9 +19,11 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="ja">
       <body>
-        <main id="main" className="mx-auto max-w-content px-4 py-16">
-          {children}
-        </main>
+        <Providers>
+          <main id="main" className="mx-auto max-w-content px-4 py-16">
+            {children}
+          </main>
+        </Providers>
       </body>
     </html>
   );
