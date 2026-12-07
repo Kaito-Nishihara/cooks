@@ -36,5 +36,11 @@ createServer((request, response) => {
   const status = path ? 200 : 404;
   const file = path ?? join(root, "404.html");
   response.writeHead(status, { "Content-Type": types[extname(file)] ?? "application/octet-stream" });
-  createReadStream(file).pipe(response);
+  // 読み取りの失敗で、サーバーごと落ちないようにする。落ちると、残りのテストがすべて接続の失敗になる
+  createReadStream(file)
+    .on("error", (error) => {
+      console.error(`読めなかった: ${pathname} ${error.code ?? error.message}`);
+      response.destroy(error);
+    })
+    .pipe(response);
 }).listen(port, "127.0.0.1", () => console.log(`out/ を http://127.0.0.1:${port}/ で配っている`));
