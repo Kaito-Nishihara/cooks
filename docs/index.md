@@ -83,6 +83,7 @@ Claude Code が作ったレシピを、ブラウザで見て、直して、栄�
 | [決定の記録 0065](decisions/0065-storybook-component-catalog.md) | 部品と色の見本帳に、Storybook を使う |
 | [決定の記録 0066](decisions/0066-tailwind-v4-theme.md) | Tailwind CSS の版 4 を使い、仕様の値だけをテーマにする |
 | [決定の記録 0067](decisions/0067-eslint-restricted-rules.md) | 頼ってよい向きとテーマにない値を、ESLint の標準の規則で確かめる |
+| [決定の記録 0068](decisions/0068-storybook-nextjs-vite.md) | Storybook 11 を、Vite を使う Next.js 向けの組み込みで動かす |
 
 仕様に迷ったときは、要件定義を正本とする。
 図と要件定義が食い違っていたら、要件定義が正しい。

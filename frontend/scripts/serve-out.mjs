@@ -5,11 +5,13 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 
-const root = join(import.meta.dirname, "..", "out");
+// 2 つ目の引数で、配るディレクトリを替えられる。見本帳のテストは storybook-static/ を配る
 const port = Number(process.argv[2] ?? 4173);
+const root = join(import.meta.dirname, "..", process.argv[3] ?? "out");
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
+  ".mjs": "text/javascript",
   ".css": "text/css",
   ".json": "application/json",
   ".svg": "image/svg+xml",
