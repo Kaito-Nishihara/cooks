@@ -7,6 +7,8 @@ const port = 4173;
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
+  // 手元では、Windows のディレクトリをつないだコンテナで動かす。同時に多く読むと ENOMEM で読めないことがあったため、数を絞る
+  workers: process.env.CI ? undefined : 4,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"]],
