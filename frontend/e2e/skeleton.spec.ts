@@ -1,5 +1,5 @@
 // 骨組みの段階で、書き出した画面に共通する決まりを確かめる。
-// 対象は、今ある画面(レシピ一覧の枠と、見つからないページ)である。
+// 対象は、今ある画面(レシピ一覧の枠、ログイン、見つからないページ)である。
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { mockSession } from "./support/session";
@@ -10,6 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 const pages = [
   { path: "/", heading: "おうちレシピ帖", title: "おうちレシピ帖" },
+  { path: "/login", heading: "ログイン", title: "ログイン | おうちレシピ帖" },
   { path: "/nai-page", heading: "ページが見つかりません", title: "ページが見つかりません | おうちレシピ帖" },
 ];
 
