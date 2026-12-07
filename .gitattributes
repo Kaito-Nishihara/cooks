@@ -14,3 +14,5 @@ recipes/catalog/*.json text eol=lf
 scripts/*.mjs text eol=lf
 # 書き出した API の仕様は LF で書かれる。Windows で取り出しても LF に保ち、書き出し直したときに差分が出ないようにする
 api/*.yaml text eol=lf
+# 画面側の型は gen-api.mjs が LF で書く。Windows で取り出しても LF に保ち、--check で差分が出ないようにする
+frontend/src/api/generated/*.ts text eol=lf

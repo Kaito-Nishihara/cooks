@@ -6,6 +6,7 @@
 #   全部を確かめる      docker compose -f frontend/compose.yaml run --rm node run check
 #   1 つだけ走らせる    docker compose -f frontend/compose.yaml run --rm node run lint
 #                       (typecheck、lint、test、build、e2e のどれか。e2e は build の後に走らせる)
+#   API の型を作り直す  docker compose -f frontend/compose.yaml run --rm node run gen:api
 #   見本帳を見る        docker compose -f frontend/compose.yaml run --rm --service-ports node run storybook
 #                       → http://localhost:6006
 name: recipe-book-frontend
@@ -26,6 +27,8 @@ services:
       - "127.0.0.1:6006:6006"
     volumes:
       - .:/work/frontend
+      # 画面側の型を作るために、API の仕様を読む(npm run gen:api)。画面から書き換えない
+      - ../api:/work/api:ro
       # 依存はホストに置かず、ボリュームに残す。Windows の上の node_modules は遅く、
       # Linux 向けの部品(Tailwind の本体など)とも合わないためである
       - node-modules:/work/frontend/node_modules
