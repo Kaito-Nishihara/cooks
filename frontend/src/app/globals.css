@@ -62,6 +62,8 @@
   /* 内容の幅。文の多い画面は narrow にする(3.4) */
   --container-content: 67.5rem;
   --container-narrow: 55rem;
+  /* ダイアログと通知の幅。480px までとし、狭い画面では左右に 16px を空ける(3.6) */
+  --container-dialog: min(30rem, 100vw - 2rem);
 
   --default-transition-duration: 0.2s;
 }
