@@ -1,8 +1,9 @@
-import type { ButtonHTMLAttributes, MouseEvent, ReactNode } from "react";
+import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import { buttonClassName, type ButtonVariant } from "@/components/ui/buttonStyles";
 import { Spinner } from "@/components/ui/Spinner";
 
-export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {
+// ref も受け取る。開いた枠を閉じたときに、フォーカスをこのボタンへ戻すためである
+export type ButtonProps = Omit<ComponentProps<"button">, "className"> & {
   variant?: ButtonVariant;
   /** 処理中。回る印を出し、押しても何も起きない */
   isBusy?: boolean;

@@ -2,6 +2,11 @@
 // 対象は、今ある画面(レシピ一覧の枠と、見つからないページ)である。
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { mockSession } from "./support/session";
+
+test.beforeEach(async ({ page }) => {
+  await mockSession(page, "signedOut");
+});
 
 const pages = [
   { path: "/", heading: "おうちレシピ帖", title: "おうちレシピ帖" },

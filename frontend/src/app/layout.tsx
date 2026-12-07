@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
 import "./globals.css";
 import { Providers } from "./providers";
 
@@ -14,15 +16,18 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// ヘッダー、フッター、本文へ移動のリンクは、画面の骨組みの 3 つ目の PR で足す
+// 上からヘッダー、本文、フッターの順に置く(3.5)
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>): ReactNode {
   return (
     <html lang="ja">
-      <body>
+      <body className="flex min-h-screen flex-col">
         <Providers>
-          <main id="main" className="mx-auto max-w-content px-4 py-16">
+          <Header />
+          {/* 本文へ移動のリンクがフォーカスを移せるよう、tabIndex を -1 にする。Tab キーでは止まらない */}
+          <main id="main" tabIndex={-1} className="mx-auto w-full max-w-content flex-1 px-4 py-16">
             {children}
           </main>
+          <Footer />
         </Providers>
       </body>
     </html>
