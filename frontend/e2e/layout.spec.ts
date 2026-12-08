@@ -2,7 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mockSession } from "./support/session";
 
-const pagePaths = ["/", "/nai-page"];
+const pagePaths = ["/", "/login", "/nai-page"];
 
 test.describe("ログインしていないとき", () => {
   test.beforeEach(async ({ page }) => {
@@ -158,7 +158,11 @@ async function smallTargets(page: Page): Promise<string[]> {
   return page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea")]
       .filter((element) => element.closest("p") === null)
-      .map((element) => ({ element, rect: element.getBoundingClientRect() }))
+      // チェックボックスは、見出しごと押せる。押せる範囲は、包んでいる label の大きさで測る
+      .map((element) => {
+        const target = element instanceof HTMLInputElement && element.type === "checkbox" ? (element.closest("label") ?? element) : element;
+        return { element, rect: target.getBoundingClientRect() };
+      })
       // 隠れているもの(閉じた枠の中、フォーカスが来るまでの「本文へ移動」)は数えない
       .filter(({ rect }) => rect.width > 1 && rect.height > 1)
       .filter(({ rect }) => rect.width < 44 || rect.height < 44)

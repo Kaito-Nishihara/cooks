@@ -1,11 +1,16 @@
 // auth-service の API を呼ぶ関数。名前は仕様の operationId と同じにする(画面の共通仕様の 4.1)。
-// ログイン、登録、ログアウトは、その画面を作るときに足す。
 import type { components } from "@/api/generated/auth-service";
 import { request } from "@/api/client";
 
 export type CurrentUser = components["schemas"]["UserResponse"];
+export type LoginRequest = components["schemas"]["LoginRequest"];
 
 /** 自分の情報を取る。ログインしていないときの 401 は、失敗として記録しない(4.4) */
 export function getCurrentUser(signal?: AbortSignal): Promise<CurrentUser> {
   return request<CurrentUser>("GET", "/api/me", { signal, expectedStatuses: [401] });
+}
+
+/** ログインする。セッションはクッキーで返るので、画面は応答の本文を使わない。自分の情報は GET /api/me で取り直す */
+export async function loginUser(body: LoginRequest): Promise<void> {
+  await request<unknown>("POST", "/api/auth/login", { body });
 }
