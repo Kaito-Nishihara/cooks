@@ -5,6 +5,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppLink } from "@/components/layout/AppLink";
+import { UserMenu } from "@/components/layout/UserMenu";
 import { Button } from "@/components/ui/Button";
 import { buttonClassName, focusRing } from "@/components/ui/buttonStyles";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -46,12 +47,8 @@ export function HeaderAccount({ session, direction, onNavigate }: HeaderAccountP
         </div>
       );
     case "signedIn":
-      // 利用者のメニュー(レシピ帳の設定、アカウント、ログアウト)は、ログインの画面と一緒に足す(#48)
-      return (
-        <div className={`${layout} min-h-11`}>
-          <span className="px-3 font-bold">{session.user.displayName}</span>
-        </div>
-      );
+      // api/ の仕様では displayName が必須になっていないので、型の上だけ空の文字列で補う。auth-service は必ず返す(4.2)
+      return <UserMenu displayName={session.user.displayName ?? ""} direction={direction} onNavigate={onNavigate} />;
     case "unknown":
       return (
         <div className={layout}>

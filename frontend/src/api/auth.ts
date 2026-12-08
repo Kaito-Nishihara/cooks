@@ -28,3 +28,8 @@ export type ChangePasswordRequest = components["schemas"]["ChangePasswordRequest
 export async function changePassword(body: ChangePasswordRequest): Promise<void> {
   await request<unknown>("PUT", "/api/me/password", { body });
 }
+
+/** ログアウトする。成功すると 204 が返る */
+export async function logoutUser(): Promise<void> {
+  await request<unknown>("POST", "/api/auth/logout");
+}
