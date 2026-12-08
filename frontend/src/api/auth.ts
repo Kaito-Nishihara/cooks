@@ -14,3 +14,10 @@ export function getCurrentUser(signal?: AbortSignal): Promise<CurrentUser> {
 export async function loginUser(body: LoginRequest): Promise<void> {
   await request<unknown>("POST", "/api/auth/login", { body });
 }
+
+export type RegisterRequest = components["schemas"]["RegisterRequest"];
+
+/** 登録して、ログインした状態にする。応答の本文は使わず、GET /api/me で取り直す(ログインと同じ理由) */
+export async function registerUser(body: RegisterRequest): Promise<void> {
+  await request<unknown>("POST", "/api/auth/register", { body });
+}

@@ -1,40 +1,31 @@
 "use client";
 
 // ログインの画面の中身(「機能設計: 登録とログイン」の 3.3、3.4)。
-import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AppLink } from "@/components/layout/AppLink";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Notice } from "@/components/ui/Notice";
 import { TextField } from "@/components/ui/TextField";
 import { lockedMinutes, showsRequestId } from "@/domain/apiErrorPolicy";
-import { isInvitationNext, nextDestination, switchAuthPageHref } from "@/domain/nextPath";
+import { isInvitationNext, switchAuthPageHref } from "@/domain/nextPath";
 import { readServerFieldErrors, useForm } from "@/hooks/useForm";
+import { useLeaveWhenSignedIn } from "@/hooks/useLeaveWhenSignedIn";
 import { useLocationHash } from "@/hooks/useLocationHash";
 import { useLocationSearch } from "@/hooks/useLocationSearch";
 import { useLogin } from "@/hooks/useLogin";
-import { useSession } from "@/hooks/useSession";
 import { useToast } from "@/hooks/useToast";
 import { loginFormSchema } from "@/schema/authSchema";
 
 export function LoginForm(): ReactNode {
-  const router = useRouter();
   const search = useLocationSearch();
   const hash = useLocationHash();
-  const session = useSession();
+  useLeaveWhenSignedIn(search, hash);
   const login = useLogin();
   const toast = useToast();
   const form = useForm({ schema: loginFormSchema, initialValues: { email: "", password: "" } });
   const [formError, setFormError] = useState<string | null>(null);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-
-  // ログインしている人が開いたときと、ログインに成功したときに、next の画面へ移る。
-  // 履歴は置き換える。「戻る」でログインの画面に戻らないようにするためである
-  const isSignedIn = session.status === "signedIn";
-  useEffect(() => {
-    if (isSignedIn) router.replace(nextDestination(search, hash));
-  }, [isSignedIn, router, search, hash]);
 
   const clearPassword = (): void => {
     form.setValue("password", "");

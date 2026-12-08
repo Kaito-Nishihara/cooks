@@ -55,9 +55,37 @@ export const currentPasswordSchema = passwordSchema({ requiresMinLength: false }
 /** 登録と新しいパスワード。12 文字以上 */
 export const newPasswordSchema = passwordSchema({ requiresMinLength: true });
 
+// 表示名に使えない文字。制御文字(改行、タブを含む)、行と段落の区切り、文字の向きを変える指示(4.1)
+const DISPLAY_NAME_FORBIDDEN = /[\p{Cc}\u2028\u2029\u202a-\u202e\u2066-\u2069]/u;
+const DISPLAY_NAME_MAX_LENGTH = 50;
+
+/**
+ * 表示名。NFC で正規化してから前後の空白を取り、検証する(4.1 の処理の順)。
+ * NFKC にしないのは、利用者が全角で付けた名前を半角へ変えないためである
+ */
+export const displayNameSchema = z
+  .string()
+  .normalize("NFC")
+  .trim()
+  .min(1, { error: "表示名を入れてください。", abort: true })
+  .refine((value) => !DISPLAY_NAME_FORBIDDEN.test(value), {
+    error: "使えない文字が入っています。改行などを取り除いてください。",
+    abort: true,
+  })
+  .refine((value) => codePointLength(value) <= DISPLAY_NAME_MAX_LENGTH, { error: "50 文字までで入れてください。" });
+
 export const loginFormSchema = z.object({
   email: emailSchema,
   password: currentPasswordSchema,
 });
 
 export type LoginForm = z.input<typeof loginFormSchema>;
+
+/** 欄の並びは画面の上からの順にする。送信のときに、最初の誤りの欄へフォーカスを移すためである */
+export const registerFormSchema = z.object({
+  displayName: displayNameSchema,
+  email: emailSchema,
+  password: newPasswordSchema,
+});
+
+export type RegisterForm = z.input<typeof registerFormSchema>;
