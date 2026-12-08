@@ -1,4 +1,4 @@
-// ブラウザのテストで、ログインと登録の API と GET /api/me を、つながった動きとして差し替える。
+// ブラウザのテストで、ログイン、登録、パスワードの変更の API と GET /api/me を、つながった動きとして差し替える。
 // ログインか登録に成功したら、その後の GET /api/me がログインしている人を返す。
 import type { Page, Request } from "@playwright/test";
 import { testUser } from "./session";
@@ -7,11 +7,17 @@ export type AuthResponse = { status: number; body?: unknown; contentType?: strin
 
 export const okLogin: AuthResponse = { status: 200, body: testUser };
 export const okRegister: AuthResponse = { status: 201, body: testUser };
+export const okChangePassword: AuthResponse = { status: 200, body: {} };
 
-/** 送られたログインと登録の要求を、送られた順に返す */
+/** 送られたログイン、登録、パスワードの変更の要求を、送られた順に返す */
 export async function mockAuth(
   page: Page,
-  { login, register, signedIn = false }: { login?: AuthResponse; register?: AuthResponse; signedIn?: boolean },
+  {
+    login,
+    register,
+    changePassword,
+    signedIn = false,
+  }: { login?: AuthResponse; register?: AuthResponse; changePassword?: AuthResponse; signedIn?: boolean },
 ): Promise<Request[]> {
   let isSignedIn = signedIn;
   const requests: Request[] = [];
@@ -23,6 +29,7 @@ export async function mockAuth(
   for (const [pattern, response] of [
     ["**/api/auth/login", login ?? okLogin],
     ["**/api/auth/register", register ?? okRegister],
+    ["**/api/me/password", changePassword ?? okChangePassword],
   ] as const) {
     await page.route(pattern, async (route) => {
       requests.push(route.request());

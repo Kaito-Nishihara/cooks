@@ -89,3 +89,11 @@ export const registerFormSchema = z.object({
 });
 
 export type RegisterForm = z.input<typeof registerFormSchema>;
+
+/** 今のパスワードは、ログインと同じく長さの下限を確かめない */
+export const changePasswordFormSchema = z.object({
+  currentPassword: currentPasswordSchema,
+  newPassword: newPasswordSchema,
+});
+
+export type ChangePasswordForm = z.input<typeof changePasswordFormSchema>;

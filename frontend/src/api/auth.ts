@@ -21,3 +21,10 @@ export type RegisterRequest = components["schemas"]["RegisterRequest"];
 export async function registerUser(body: RegisterRequest): Promise<void> {
   await request<unknown>("POST", "/api/auth/register", { body });
 }
+
+export type ChangePasswordRequest = components["schemas"]["ChangePasswordRequest"];
+
+/** パスワードを変える。ほかの端末のセッションは auth-service が消し、この端末のセッションは残る */
+export async function changePassword(body: ChangePasswordRequest): Promise<void> {
+  await request<unknown>("PUT", "/api/me/password", { body });
+}
