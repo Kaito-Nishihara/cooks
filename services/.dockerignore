@@ -1,0 +1,10 @@
+# サービスのイメージの材料から外すもの(services/Dockerfile)。
+# ホスト側のビルドの出力を持ち込むと、コンテナの中のビルドと混ざるためである
+**/target/
+# イメージに要らない、手で試すための道具とテスト用のデータベースの設定
+postman/
+test-db/
+compose.yaml
+Dockerfile
+.dockerignore
+*.md

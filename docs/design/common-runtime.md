@@ -219,7 +219,12 @@ Next.js が書き出すファイルの名前と、nginx の設定は、開発の
 - 手元では、札を `dev` に固定する。作ったイメージを kind に載せ、Pod を起動し直して入れ替える。外の置き場には送らない。
 - 配置するときの札は、コミットの識別子にする。配置する場所を決めるときに確定する。
 
-イメージの作り方の細部(元にするイメージ、ビルドの中間結果の残し方)は、開発の土台を作るときに決める。
+サービスのイメージは、`services/Dockerfile` の 1 つのファイルで、作るサービスを `SERVICE` で選んで作る。
+ビルドの段は Maven、動かす段は Quarkus のひな型と同じ Java の実行環境である。
+理由は決定の記録 0070 に書く。
+3 つのイメージが作れて、管理者でない利用者で動き、PostgreSQL と鍵のファイルを渡すと要求を受けられる状態になることを確かめた(`tools test images`)。
+
+画面のイメージの作り方の細部(元にするイメージ、ビルドの中間結果の残し方)は、開発の土台を作るときに決める。
 
 ### 4.8 載せる道具と、マニフェストの持ち方
 
@@ -294,17 +299,19 @@ deploy/
 | すること | コマンド |
 |---|---|
 | クラスタを作り、一式を載せる | `docker compose -f deploy/tools/compose.yaml run --rm tools up` |
+| サービスのイメージを作る | `... run --rm tools build <名前>`。名前を省くと全部。kind には載せない |
 | 変えたものを作り直して、載せ直す | `... run --rm tools deploy <名前>`。名前を省くと全部 |
 | 状態を見る | `... run --rm tools status` |
 | ログを見る | `... run --rm tools logs <名前>` |
 | クラスタを消す | `... run --rm tools down` |
 | kubectl をそのまま動かす | `... run --rm tools kubectl <引数>`。調べものに使う |
 | クラスタの作成と削除を確かめる | `... run --rm tools test`。今あるクラスタは消える |
+| サービスのイメージを確かめる | `... run --rm tools test images`。イメージを作り、PostgreSQL とつないで起動する。クラスタは使わない |
 | 書いている間の起動 | `docker compose up <名前>` |
 | サービスのビルドとテスト | `docker compose -f services/compose.yaml run --rm maven verify`。1 つだけのときは `-pl <名前> -am` を前に足す。テスト用の PostgreSQL も一緒に起動する |
 | テスト用の PostgreSQL を止める | `docker compose -f services/compose.yaml down` |
 
-`up`、`status`、`down`、`kubectl`、`test`、サービスのビルドとテストは作ってあり、動かして確かめた。
+`up`、`status`、`down`、`kubectl`、`build`、`test`、サービスのビルドとテストは作ってあり、動かして確かめた。
 今の `up` は、クラスタと名前空間を作るところまでを行う。一式を載せる処理は、入口とマニフェストを作るとき(段階 0-8)に足す。
 `deploy`、`logs`、書いている間の起動は、作る予定の形である。
 すべてが確定したら、`CLAUDE.md` に書く。

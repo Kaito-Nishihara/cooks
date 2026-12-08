@@ -84,6 +84,7 @@ Claude Code が作ったレシピを、ブラウザで見て、直して、栄�
 | [決定の記録 0066](decisions/0066-tailwind-v4-theme.md) | Tailwind CSS の版 4 を使い、仕様の値だけをテーマにする |
 | [決定の記録 0067](decisions/0067-eslint-restricted-rules.md) | 頼ってよい向きとテーマにない値を、ESLint の標準の規則で確かめる |
 | [決定の記録 0068](decisions/0068-storybook-nextjs-vite.md) | Storybook 11 を、Vite を使う Next.js 向けの組み込みで動かす |
+| [決定の記録 0070](decisions/0070-service-image-ubi-runtime.md) | サービスのイメージを、Maven の段と、Quarkus のひな型と同じ実行環境の段で作る |
 
 仕様に迷ったときは、要件定義を正本とする。
 図と要件定義が食い違っていたら、要件定義が正しい。

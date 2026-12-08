@@ -172,3 +172,4 @@ nav:
       - 0066 Tailwind CSS の版 4 で、仕様の値だけをテーマにする: decisions/0066-tailwind-v4-theme.md
       - 0067 頼ってよい向きを ESLint の標準の規則で確かめる: decisions/0067-eslint-restricted-rules.md
       - 0068 Storybook 11 を Vite の Next.js 向けの組み込みで動かす: decisions/0068-storybook-nextjs-vite.md
+      - 0070 サービスのイメージを Maven の段と Quarkus のひな型の実行環境の段で作る: decisions/0070-service-image-ubi-runtime.md

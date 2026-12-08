@@ -8,6 +8,11 @@ readonly NAMESPACE="recipe-book"
 readonly CLUSTER_CONFIG="/work/deploy/kind/cluster.yaml"
 readonly KIND_NETWORK="kind"
 readonly TOOLS_DIR="/work/deploy/tools"
+readonly SERVICES_DIR="/work/services"
+# イメージを作るサービス。名前は、イメージの名前と services/ の下のディレクトリの名前を兼ねる
+readonly SERVICE_NAMES=(auth-service book-service kitchen-service)
+# 手元では、イメージの札を dev に固定する(「共通設計: 実行環境」の 4.7)
+readonly IMAGE_TAG="dev"
 
 log() { printf '[tools] %s\n' "$*" >&2; }
 fail() { printf '[tools] エラー: %s\n' "$*" >&2; exit 1; }
@@ -77,6 +82,41 @@ cmd_down() {
   fi
 }
 
+# サービスのイメージを 1 つ作る
+build_service_image() {
+  local name="$1"
+  local image="recipe-book/${name}:${IMAGE_TAG}"
+  log "${image} を作ります。"
+  # ビルドの間だけ使う置き場(Maven のライブラリ)を使うので、BuildKit で作る
+  DOCKER_BUILDKIT=1 docker build     --file "${SERVICES_DIR}/Dockerfile"     --build-arg "SERVICE=${name}"     --tag "${image}"     "${SERVICES_DIR}" >&2
+}
+
+# イメージを作る。名前を省くと、すべてを作る。kind には、まだ載せない
+cmd_build() {
+  local names=("$@")
+  [ "${#names[@]}" -gt 0 ] || names=("${SERVICE_NAMES[@]}")
+  local name
+  for name in "${names[@]}"; do
+    if [[ " ${SERVICE_NAMES[*]} " != *" ${name} "* ]]; then
+      fail "知らないイメージの名前です: ${name}(${SERVICE_NAMES[*]} のどれか)"
+    fi
+  done
+  for name in "${names[@]}"; do
+    build_service_image "${name}"
+  done
+  log "イメージを作りました: ${names[*]}"
+}
+
+# 確かめる。名前を省くと、クラスタの作成と削除を確かめる
+cmd_test() {
+  local target="${1:-cluster}"
+  case "${target}" in
+    cluster) exec bash "${TOOLS_DIR}/test/cluster.test.sh" ;;
+    images) exec bash "${TOOLS_DIR}/test/images.test.sh" ;;
+    *) fail "知らない確かめの名前です: ${target}(cluster か images)" ;;
+  esac
+}
+
 # kubectl を、そのまま動かす。調べものに使う
 cmd_kubectl() {
   require_cluster
@@ -90,8 +130,10 @@ cmd_help() {
   up        クラスタを作る。すでにあれば、そのまま使う
   status    クラスタの状態を見る
   down      クラスタを消す。中のデータも消える
+  build     サービスのイメージを作る。名前を省くと全部。例: tools build auth-service
   kubectl   kubectl をそのまま動かす。例: tools kubectl get pods -n recipe-book
   test      クラスタの作成と削除を確かめる。今あるクラスタは消える
+  test images  サービスのイメージを作り、PostgreSQL とつないで起動できることを確かめる
   help      この説明を出す
 
 deploy と logs は、まだありません(段階 0-8 で作ります)。
@@ -106,7 +148,8 @@ main() {
     status) cmd_status "$@" ;;
     down) cmd_down "$@" ;;
     kubectl) cmd_kubectl "$@" ;;
-    test) exec bash "${TOOLS_DIR}/test/cluster.test.sh" "$@" ;;
+    build) cmd_build "$@" ;;
+    test) cmd_test "$@" ;;
     help | -h | --help) cmd_help ;;
     deploy | logs) fail "${cmd} は、まだありません(段階 0-8 で作ります)。" ;;
     *) cmd_help >&2; fail "知らないコマンドです: ${cmd}" ;;
