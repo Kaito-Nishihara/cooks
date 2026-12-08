@@ -13,7 +13,9 @@ ARG KUBECTL_SHA256=8efbb9435132a190920eb65a47a8c1ecf755ad85ab57a600c9bedbab460bb
 ARG HELM_VERSION=4.3.0
 ARG HELM_SHA256=86584a54def73570558f66f5111cc53dfed56689637ae32c1201205d494f54fb
 
-RUN apk add --no-cache bash ca-certificates curl docker-cli jq
+# docker-cli-buildx は、サービスのイメージを BuildKit で作るために入れる。
+# openssl は、確かめのときに使い捨ての署名の鍵を作るために入れる
+RUN apk add --no-cache bash ca-certificates curl docker-cli docker-cli-buildx jq openssl
 
 # 取ってきたものは、検査用の値と合うことを確かめてから置く
 RUN set -eux; \

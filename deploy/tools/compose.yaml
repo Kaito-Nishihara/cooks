@@ -5,6 +5,8 @@
 #   docker compose -f deploy/tools/compose.yaml run --rm tools status  状態を見る
 #   docker compose -f deploy/tools/compose.yaml run --rm tools down    クラスタを消す
 #   docker compose -f deploy/tools/compose.yaml run --rm tools test    クラスタの作成と削除を確かめる
+#   docker compose -f deploy/tools/compose.yaml run --rm tools build   サービスのイメージを作る
+#   docker compose -f deploy/tools/compose.yaml run --rm tools test images  イメージを作り、起動を確かめる
 name: recipe-book-tools
 
 services:
