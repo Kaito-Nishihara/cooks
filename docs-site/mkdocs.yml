@@ -112,6 +112,8 @@ nav:
       - 招待と共有: design/sharing.md
   - 開発の進め方:
       - Claude Code のハーネス: design/dev-harness.md
+  - デザイン:
+      - アプリのメインアイコン: design/app-icon.md
   - 決定の記録:
       - 0001 改訂番号を要求の本文で渡す: decisions/0001-revision-in-body.md
       - 0002 API のパスに版の番号を入れない: decisions/0002-no-api-version.md
@@ -172,3 +174,5 @@ nav:
       - 0066 Tailwind CSS の版 4 で、仕様の値だけをテーマにする: decisions/0066-tailwind-v4-theme.md
       - 0067 頼ってよい向きを ESLint の標準の規則で確かめる: decisions/0067-eslint-restricted-rules.md
       - 0068 Storybook 11 を Vite の Next.js 向けの組み込みで動かす: decisions/0068-storybook-nextjs-vite.md
+      - 0069 操作の 401 でログインの状態を「期限が切れた」にする: decisions/0069-expired-session-state.md
+      - 0070 サービスのイメージを Maven の段と Quarkus のひな型の実行環境の段で作る: decisions/0070-service-image-ubi-runtime.md
