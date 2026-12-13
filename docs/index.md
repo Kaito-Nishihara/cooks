@@ -25,6 +25,7 @@ Claude Code が作ったレシピを、ブラウザで見て、直して、栄�
 | [機能設計: 今日の献立](design/menu.md) | 献立の画面、料理を足す入口、日付の移動と「今日」の決め方、合計と割合と目安の見せ方、献立の取得と保存の API、テーブル、同時に編集したときの動き |
 | [機能設計: 招待と共有](design/sharing.md) | メンバーの一覧と役割の変更、メンバーを外す操作と抜ける操作、招待の作成と取り消し、招待の文字列の作り方、招待の確認と参加、立場ごとの API の状態 |
 | [開発の進め方: Claude Code のハーネス](design/dev-harness.md) | 自動で走らせる検査、許可の設定、Skill、受け入れ条件とテストの対応、CI、実装の Issue の立て方 |
+| [デザイン: アプリのメインアイコン](design/app-icon.md) | 絵柄の候補の見比べ、形と余白と色の決まり、ロゴの組み方、書き出す大きさと形式、置き場、使ってよい形 |
 | [決定の記録 0001](decisions/0001-revision-in-body.md) | 改訂番号を要求の本文で渡す |
 | [決定の記録 0002](decisions/0002-no-api-version.md) | API のパスに版の番号を入れない |
 | [決定の記録 0003](decisions/0003-cursor-pagination.md) | 一覧をカーソルで分けて返す |
@@ -84,6 +85,7 @@ Claude Code が作ったレシピを、ブラウザで見て、直して、栄�
 | [決定の記録 0066](decisions/0066-tailwind-v4-theme.md) | Tailwind CSS の版 4 を使い、仕様の値だけをテーマにする |
 | [決定の記録 0067](decisions/0067-eslint-restricted-rules.md) | 頼ってよい向きとテーマにない値を、ESLint の標準の規則で確かめる |
 | [決定の記録 0068](decisions/0068-storybook-nextjs-vite.md) | Storybook 11 を、Vite を使う Next.js 向けの組み込みで動かす |
+| [決定の記録 0070](decisions/0070-service-image-ubi-runtime.md) | サービスのイメージを、Maven の段と、Quarkus のひな型と同じ実行環境の段で作る |
 
 仕様に迷ったときは、要件定義を正本とする。
 図と要件定義が食い違っていたら、要件定義が正しい。
