@@ -2,7 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mockSession } from "./support/session";
 
-const pagePaths = ["/", "/login", "/nai-page"];
+const pagePaths = ["/", "/login", "/register", "/nai-page"];
 
 test.describe("ログインしていないとき", () => {
   test.beforeEach(async ({ page }) => {

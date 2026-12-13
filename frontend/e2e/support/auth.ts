@@ -1,34 +1,43 @@
-// ブラウザのテストで、ログインの API と GET /api/me を、つながった動きとして差し替える。
-// ログインに成功したら、その後の GET /api/me がログインしている人を返す。
+// ブラウザのテストで、ログインと登録の API と GET /api/me を、つながった動きとして差し替える。
+// ログインか登録に成功したら、その後の GET /api/me がログインしている人を返す。
 import type { Page, Request } from "@playwright/test";
 import { testUser } from "./session";
 
-export type LoginResponse = { status: number; body?: unknown; contentType?: string; delayMs?: number };
+export type AuthResponse = { status: number; body?: unknown; contentType?: string; delayMs?: number };
 
-export const okLogin: LoginResponse = { status: 200, body: testUser };
+export const okLogin: AuthResponse = { status: 200, body: testUser };
+export const okRegister: AuthResponse = { status: 201, body: testUser };
 
-export async function mockAuth(page: Page, { login, signedIn = false }: { login?: LoginResponse; signedIn?: boolean }): Promise<Request[]> {
+/** 送られたログインと登録の要求を、送られた順に返す */
+export async function mockAuth(
+  page: Page,
+  { login, register, signedIn = false }: { login?: AuthResponse; register?: AuthResponse; signedIn?: boolean },
+): Promise<Request[]> {
   let isSignedIn = signedIn;
-  const loginRequests: Request[] = [];
+  const requests: Request[] = [];
   await page.route("**/api/me", (route) =>
     isSignedIn
       ? route.fulfill({ status: 200, json: testUser })
       : route.fulfill({ status: 401, json: { code: "UNAUTHENTICATED", message: "ログインが必要です。", details: null } }),
   );
-  await page.route("**/api/auth/login", async (route) => {
-    loginRequests.push(route.request());
-    const response = login ?? okLogin;
-    if (response.delayMs) await new Promise((resolve) => setTimeout(resolve, response.delayMs));
-    if (response.status === 200) isSignedIn = true;
-    await route.fulfill(
-      response.contentType
-        ? { status: response.status, contentType: response.contentType, body: String(response.body) }
-        : { status: response.status, json: response.body ?? {} },
-    );
-  });
-  return loginRequests;
+  for (const [pattern, response] of [
+    ["**/api/auth/login", login ?? okLogin],
+    ["**/api/auth/register", register ?? okRegister],
+  ] as const) {
+    await page.route(pattern, async (route) => {
+      requests.push(route.request());
+      if (response.delayMs) await new Promise((resolve) => setTimeout(resolve, response.delayMs));
+      if (response.status >= 200 && response.status < 300) isSignedIn = true;
+      await route.fulfill(
+        response.contentType
+          ? { status: response.status, contentType: response.contentType, body: String(response.body) }
+          : { status: response.status, json: response.body ?? {} },
+      );
+    });
+  }
+  return requests;
 }
 
-export function apiError(status: number, code: string, message: string, details: unknown = null): LoginResponse {
+export function apiError(status: number, code: string, message: string, details: unknown = null): AuthResponse {
   return { status, body: { code, message, details } };
 }

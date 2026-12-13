@@ -2,7 +2,7 @@
 
 // 送信のボタンがある画面(ログイン、登録など)の入力の状態を持つ共通の処理(決定の記録 0051)。
 // 値、エラー、送信中を持ち、検証する時点とエラーの出し方を、画面の共通仕様の 3.8 に合わせる。
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FocusEvent, type FormEvent } from "react";
 import type { z } from "zod";
 
 export type ServerFieldError = { path: string; message: string };
@@ -15,6 +15,10 @@ export function firstErrorsByField(issues: readonly { path: readonly PropertyKey
     if (!(key in errors)) errors[key] = issue.message;
   }
   return errors;
+}
+
+function isSubmitButtonOf(target: EventTarget | null, form: HTMLFormElement | null): boolean {
+  return target instanceof HTMLButtonElement && target.type === "submit" && form !== null && target.form === form;
 }
 
 /** VALIDATION_FAILED の details.fields を読む。形が合わないものは捨てる */
@@ -34,7 +38,7 @@ export type FieldProps = {
   error: string | undefined;
   ref: (element: HTMLInputElement | null) => void;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
-  onBlur: () => void;
+  onBlur: (event: FocusEvent<HTMLInputElement>) => void;
 };
 
 export type Form<K extends string, Output> = {
@@ -89,8 +93,13 @@ export function useForm<K extends string, Output>({
       // 一度エラーを出した欄は、入力のたびに検証し直し、直った時点で消す。まだ出していない欄は、入力の途中で責めない
       if (errors[name] !== undefined) setFieldError(name, validate(next)[name]);
     },
-    // 欄を離れたときに、その欄だけを検証する
-    onBlur: () => setFieldError(name, validate(values)[name]),
+    // 欄を離れたときに、その欄だけを検証する。
+    // ただし、同じフォームの送信のボタンへ移るときは検証しない。エラーの文が出てボタンが下にずれると、
+    // 押した位置からボタンが外れて送信が届かないためである。送信のときに、すべての欄を検証する
+    onBlur: (event) => {
+      if (isSubmitButtonOf(event.relatedTarget, event.currentTarget.form)) return;
+      setFieldError(name, validate(values)[name]);
+    },
   });
 
   const applyServerErrors = (fields: readonly ServerFieldError[]): string[] => {

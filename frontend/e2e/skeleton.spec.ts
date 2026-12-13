@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
 const pages = [
   { path: "/", heading: "おうちレシピ帖", title: "おうちレシピ帖" },
   { path: "/login", heading: "ログイン", title: "ログイン | おうちレシピ帖" },
+  { path: "/register", heading: "登録", title: "登録 | おうちレシピ帖" },
   { path: "/nai-page", heading: "ページが見つかりません", title: "ページが見つかりません | おうちレシピ帖" },
 ];
 
