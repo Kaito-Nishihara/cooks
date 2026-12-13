@@ -53,9 +53,10 @@ export function ChangePasswordForm(): ReactNode {
         if (unmatched.length > 0) setFormError(unmatched.join(" "));
         return;
       }
+      case "UNAUTHENTICATED":
+        // 利用者が、ログインし直さずにダイアログを閉じた。2 つの欄の値を残し、通知は出さない
+        return;
       default:
-        // 401 と UNAUTHENTICATED は、ログインし直すダイアログを足すときに、ここから分ける(#48 の 6 番目)。
-        // それまでは、ほかの失敗と同じく通知を出し、2 つの欄の値を残す
         toast.showError(failure.message, showsRequestId(failure.code) ? failure.requestId : null);
     }
   });

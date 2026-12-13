@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Notice } from "@/components/ui/Notice";
 import { TextField } from "@/components/ui/TextField";
-import { lockedMinutes, showsRequestId } from "@/domain/apiErrorPolicy";
+import { loginRejectionMessage, showsRequestId } from "@/domain/apiErrorPolicy";
 import { isInvitationNext, switchAuthPageHref } from "@/domain/nextPath";
 import { readServerFieldErrors, useForm } from "@/hooks/useForm";
 import { useLeaveWhenSignedIn } from "@/hooks/useLeaveWhenSignedIn";
@@ -40,13 +40,12 @@ export function LoginForm(): ReactNode {
     }
     switch (failure.code) {
       case "LOGIN_FAILED":
-        // どちらの欄が違うかを示さない。登録されているかを、外から調べられないようにするためである
-        setFormError("メールアドレスかパスワードが違います。");
+        setFormError(loginRejectionMessage(failure.code, failure.details));
         clearPassword();
         form.focus("password");
         return;
       case "LOGIN_LOCKED":
-        setFormError(`ログインの失敗が続いたため、あと ${lockedMinutes(failure.details?.retryAfterSeconds)} 分は受け付けません`);
+        setFormError(loginRejectionMessage(failure.code, failure.details));
         clearPassword();
         return;
       case "VALIDATION_FAILED": {

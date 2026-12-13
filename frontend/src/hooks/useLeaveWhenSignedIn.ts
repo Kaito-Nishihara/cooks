@@ -9,7 +9,9 @@ import { useSession } from "@/hooks/useSession";
 
 export function useLeaveWhenSignedIn(search: string, hash: string): void {
   const router = useRouter();
-  const isSignedIn = useSession().status === "signedIn";
+  const { status } = useSession();
+  // 期限が切れた間も、ログインしているときと同じに扱う。別のアカウントへ替えるときは、画面を読み込み直して状態を捨ててから来る
+  const isSignedIn = status === "signedIn" || status === "expired";
   // 履歴は置き換える。「戻る」でこの画面に戻らないようにするためである
   useEffect(() => {
     if (isSignedIn) router.replace(nextDestination(search, hash));

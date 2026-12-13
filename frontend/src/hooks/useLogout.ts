@@ -6,7 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { logoutUser } from "@/api/auth";
 import { showsRequestId } from "@/domain/apiErrorPolicy";
 import { toApiFailure } from "@/hooks/apiFailure";
-import { forgetCurrentBook } from "@/hooks/currentBookStorage";
+import { leaveSession } from "@/hooks/leaveSession";
 import { useToast } from "@/hooks/useToast";
 
 export type Logout = {
@@ -22,7 +22,7 @@ export function useLogout(): Logout {
     onError: (error, destination: string | undefined) => {
       const failure = toApiFailure(error);
       if (failure.status === 401 && failure.code === "UNAUTHENTICATED") {
-        leave(destination);
+        leaveSession(destination);
         return;
       }
       // 失敗のときは、ログインしていない表示へ切り替えない。クッキーは画面から消せず、セッションが残っているためである
@@ -31,7 +31,7 @@ export function useLogout(): Logout {
         showsRequestId(failure.code) ? failure.requestId : null,
       );
     },
-    onSuccess: (_data, destination) => leave(destination),
+    onSuccess: (_data, destination) => leaveSession(destination),
   });
   return {
     logout: (destination) => {
@@ -39,14 +39,4 @@ export function useLogout(): Logout {
     },
     isLoggingOut: mutation.isPending,
   };
-}
-
-/**
- * 今開いているレシピ帳の記録を消し、画面を読み込み直して移る。
- * 読み込み直すのは、取得して持っている内容を、取りこぼしなくすべて捨てるためである。
- * 画面の中で状態だけを「ログインしていない」に変えると、会員の画面の枠が先にログインの画面へ移してしまう
- */
-function leave(destination = "/"): void {
-  forgetCurrentBook();
-  window.location.assign(destination);
 }

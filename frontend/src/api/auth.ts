@@ -10,9 +10,12 @@ export function getCurrentUser(signal?: AbortSignal): Promise<CurrentUser> {
   return request<CurrentUser>("GET", "/api/me", { signal, expectedStatuses: [401] });
 }
 
-/** ログインする。セッションはクッキーで返るので、画面は応答の本文を使わない。自分の情報は GET /api/me で取り直す */
-export async function loginUser(body: LoginRequest): Promise<void> {
-  await request<unknown>("POST", "/api/auth/login", { body });
+/**
+ * ログインする。セッションはクッキーで返る。画面に出す自分の情報は GET /api/me で取り直す。
+ * 応答の利用者は、ログインし直した人が前と同じかを確かめるために使う(「機能設計: 登録とログイン」の 3.7)
+ */
+export function loginUser(body: LoginRequest): Promise<CurrentUser> {
+  return request<CurrentUser>("POST", "/api/auth/login", { body });
 }
 
 export type RegisterRequest = components["schemas"]["RegisterRequest"];

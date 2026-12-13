@@ -30,3 +30,19 @@ export function lockedMinutes(retryAfterSeconds: unknown): number {
   if (typeof retryAfterSeconds !== "number" || !Number.isFinite(retryAfterSeconds) || retryAfterSeconds <= 0) return 1;
   return Math.ceil(retryAfterSeconds / 60);
 }
+
+/**
+ * ログインを断られたときに、フォームかダイアログの中に出す文(「機能設計: 登録とログイン」の 3.3、3.7)。
+ * 断られたのではない失敗(503 など)では null を返す
+ */
+export function loginRejectionMessage(code: string, details: Readonly<Record<string, unknown>> | null): string | null {
+  switch (code) {
+    case "LOGIN_FAILED":
+      // どちらの欄が違うかを示さない。登録されているかを、外から調べられないようにするためである
+      return "メールアドレスかパスワードが違います。";
+    case "LOGIN_LOCKED":
+      return `ログインの失敗が続いたため、あと ${lockedMinutes(details?.retryAfterSeconds)} 分は受け付けません`;
+    default:
+      return null;
+  }
+}

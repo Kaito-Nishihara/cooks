@@ -27,6 +27,8 @@ export function MemberGate({ children }: { children: ReactNode }): ReactNode {
 
   switch (session.status) {
     case "signedIn":
+    // 期限が切れても描いたままにする。ログインし直すダイアログの後ろに、入力を残すためである
+    case "expired":
       return children;
     case "unknown":
       // ログインの画面へは移さない。auth-service が止まっているだけの人を、ログインできない画面へ送らないためである

@@ -4,9 +4,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { changePassword, type ChangePasswordRequest } from "@/api/auth";
 import { attempt, type ApiFailure } from "@/hooks/apiFailure";
+import { useSessionExpiry } from "@/hooks/useSessionExpiry";
 
-/** 成功なら null、失敗なら ApiFailure を返す */
+/** 成功なら null、失敗なら ApiFailure を返す。UNAUTHENTICATED が返るのは、ログインし直さずにダイアログを閉じたときだけである */
 export function useChangePassword(): (body: ChangePasswordRequest) => Promise<ApiFailure | null> {
-  const mutation = useMutation({ mutationFn: changePassword });
+  const { withReLogin } = useSessionExpiry();
+  const mutation = useMutation({ mutationFn: (body: ChangePasswordRequest) => withReLogin(() => changePassword(body)) });
   return (body) => attempt(() => mutation.mutateAsync(body));
 }

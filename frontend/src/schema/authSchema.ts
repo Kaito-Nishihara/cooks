@@ -81,6 +81,9 @@ export const loginFormSchema = z.object({
 
 export type LoginForm = z.input<typeof loginFormSchema>;
 
+/** ログインし直すダイアログ。メールアドレスは書き換えられないので、検証するのはパスワードだけである */
+export const reLoginFormSchema = z.object({ password: currentPasswordSchema });
+
 /** 欄の並びは画面の上からの順にする。送信のときに、最初の誤りの欄へフォーカスを移すためである */
 export const registerFormSchema = z.object({
   displayName: displayNameSchema,

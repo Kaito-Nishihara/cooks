@@ -7,8 +7,8 @@ import { useSession } from "@/hooks/useSession";
 
 export function AccountProfile(): ReactNode {
   const session = useSession();
-  // 会員の画面の枠が、ログインしているときにだけ中身を描くので、ほかの状態ではここに来ない
-  if (session.status !== "signedIn") return null;
+  // 会員の画面の枠が、この 2 つの状態のときにだけ中身を描くので、ほかの状態ではここに来ない
+  if (session.status !== "signedIn" && session.status !== "expired") return null;
   return (
     <dl className="flex flex-col gap-4">
       <div>

@@ -4,8 +4,10 @@
 // ログインの状態も、取得した内容の置き場の ["me"] に持つ(useSession)。
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
+import { ReLoginDialog } from "@/components/layout/ReLoginDialog";
 import { ToastStack } from "@/components/ui/ToastStack";
 import { createQueryClient } from "@/hooks/queryClient";
+import { SessionExpiryProvider } from "@/hooks/useSessionExpiry";
 import { ToastProvider, useToast } from "@/hooks/useToast";
 
 export function Providers({ children }: Readonly<{ children: ReactNode }>): ReactNode {
@@ -13,10 +15,13 @@ export function Providers({ children }: Readonly<{ children: ReactNode }>): Reac
   const [queryClient] = useState(createQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
-      <ToastProvider>
-        {children}
-        <Toasts />
-      </ToastProvider>
+      <SessionExpiryProvider>
+        <ToastProvider>
+          {children}
+          <Toasts />
+          <ReLoginDialog />
+        </ToastProvider>
+      </SessionExpiryProvider>
     </QueryClientProvider>
   );
 }

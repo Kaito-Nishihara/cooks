@@ -39,4 +39,15 @@ describe("toSessionState", () => {
   ] as const)("%s のとき", (_, query, expected) => {
     expect(toSessionState(query)).toEqual(expected);
   });
+
+  // 期限が切れた間は、どの取り直しの結果でも変えない(決定の記録 0069)
+  it.each([
+    ["200", { status: "success", data: user }],
+    ["401", { status: "success", data: null }],
+    ["失敗", { status: "error", data: undefined }],
+    ["取得中", { status: "pending", data: undefined }],
+  ] as const)("期限が切れた間は、取り直しが %s でも、切れる前の利用者を持ったままにする", (_, query) => {
+    const before = { ...user, displayName: "切れる前" };
+    expect(toSessionState(query, before)).toEqual({ status: "expired", user: before });
+  });
 });

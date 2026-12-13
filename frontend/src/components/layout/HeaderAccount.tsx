@@ -47,6 +47,7 @@ export function HeaderAccount({ session, direction, onNavigate }: HeaderAccountP
         </div>
       );
     case "signedIn":
+    case "expired":
       // api/ の仕様では displayName が必須になっていないので、型の上だけ空の文字列で補う。auth-service は必ず返す(4.2)
       return <UserMenu displayName={session.user.displayName ?? ""} direction={direction} onNavigate={onNavigate} />;
     case "unknown":

@@ -5,13 +5,15 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { getCurrentUser, type CurrentUser } from "@/api/auth";
 import { ApiError } from "@/api/client";
-
-export const SESSION_QUERY_KEY = ["me"] as const;
+import { SESSION_QUERY_KEY } from "@/hooks/sessionQueryKey";
+import { useSessionExpiry } from "@/hooks/useSessionExpiry";
 
 export type SessionState =
   | { status: "checking" }
   | { status: "signedIn"; user: CurrentUser }
   | { status: "signedOut" }
+  /** 操作の途中でログインが切れ、ログインし直すのを待っている。user は切れる前の利用者(決定の記録 0069) */
+  | { status: "expired"; user: CurrentUser }
   /** auth-service が応答しないなどで、やり直しても確かめられない */
   | { status: "unknown" };
 
@@ -31,7 +33,12 @@ export async function fetchSessionUser(signal?: AbortSignal): Promise<CurrentUse
 }
 
 /** 取得の状態を、ログインの状態に直す */
-export function toSessionState(query: Pick<UseQueryResult<CurrentUser | null>, "status" | "data">): SessionState {
+export function toSessionState(
+  query: Pick<UseQueryResult<CurrentUser | null>, "status" | "data">,
+  expiredUser: CurrentUser | null = null,
+): SessionState {
+  // 期限が切れた間は、取り直しの結果によらず変えない。ログインの画面へ移って、入力中の内容が消えるためである
+  if (expiredUser) return { status: "expired", user: expiredUser };
   if (query.status === "pending") return { status: "checking" };
   // 取り直しだけが失敗したときは、前に確かめた状態を使う。通信が一瞬切れただけで、画面を切り替えないためである
   if (query.data === undefined) return { status: "unknown" };
@@ -39,6 +46,7 @@ export function toSessionState(query: Pick<UseQueryResult<CurrentUser | null>, "
 }
 
 export function useSession(): Session {
+  const { expiredUser } = useSessionExpiry();
   const query = useQuery({
     queryKey: SESSION_QUERY_KEY,
     queryFn: ({ signal }) => fetchSessionUser(signal),
@@ -46,7 +54,7 @@ export function useSession(): Session {
     refetchOnWindowFocus: "always",
   });
   return {
-    ...toSessionState(query),
+    ...toSessionState(query, expiredUser),
     retry: () => {
       void query.refetch();
     },

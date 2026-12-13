@@ -4,10 +4,10 @@
 // 成功したら、応答を待って GET /api/me を取り直す(画面の共通仕様の 3.9)。
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { attempt, type ApiFailure } from "@/hooks/apiFailure";
-import { SESSION_QUERY_KEY } from "@/hooks/useSession";
+import { SESSION_QUERY_KEY } from "@/hooks/sessionQueryKey";
 
 /** 成功なら null、失敗なら ApiFailure を返す関数を返す */
-export function useSessionStart<Body>(send: (body: Body) => Promise<void>): (body: Body) => Promise<ApiFailure | null> {
+export function useSessionStart<Body>(send: (body: Body) => Promise<unknown>): (body: Body) => Promise<ApiFailure | null> {
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: send,
